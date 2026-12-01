@@ -15,4 +15,6 @@ enum L10n {
     static let settingsTitle = NSLocalizedString("instructions.settings.title", bundle: bundle, comment: "")
     static let settingsDetail = NSLocalizedString("instructions.settings.detail", bundle: bundle, comment: "")
     static let tipOpenSettings = NSLocalizedString("tip.open_settings", bundle: bundle, comment: "")
+    static let openFailedTitle = NSLocalizedString("alert.open_failed.title", bundle: bundle, comment: "")
+    static let openFailedDetail = NSLocalizedString("alert.open_failed.detail", bundle: bundle, comment: "%1$@ = path, %2$@ = error")
 }

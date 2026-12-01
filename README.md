@@ -149,8 +149,28 @@ swift build -c release
 
 1. Uses Apple Events (AppleScript) to get the frontmost Finder window's path
 2. Falls back to the Desktop path if no Finder window is open
-3. Opens the preferred terminal at that path via AppleScript
-4. Exits automatically after launching the terminal
+3. Opens the folder with the preferred terminal via `NSWorkspace` (same as `open -a <Terminal> <folder>`, no shell involved, so any path works)
+4. Exits automatically after launching the terminal; if launching fails, an alert shows the reason
+
+## Troubleshooting
+
+If clicking the toolbar icon does nothing or opens the wrong folder, stream go2shell's logs and click the icon again:
+
+```bash
+log stream --predicate 'subsystem == "com.solarhell.go2shell"' --level info
+```
+
+Or look at the last few minutes:
+
+```bash
+log show --last 10m --predicate 'subsystem == "com.solarhell.go2shell"' --info
+```
+
+Common causes:
+
+- **Desktop opens instead of the current folder** — go2shell can't read Finder. Allow it under **System Settings > Privacy & Security > Automation > go2shell > Finder**.
+- **Front window is Recents / AirDrop / search results** — these views have no folder; go2shell falls back to the Desktop.
+- **Wrong terminal opens** — the preferred terminal wasn't found (detected by bundle ID, so it may live anywhere, e.g. `~/Applications`); go2shell falls back to Terminal.app.
 
 ## Project Structure
 
@@ -162,7 +182,7 @@ go2shell/
 │   ├── main.swift             # Entry point
 │   ├── Views.swift            # SwiftUI interface
 │   ├── TerminalManager.swift  # Terminal launch logic
-│   ├── Terminal.swift         # Terminal.app ScriptingBridge
+│   ├── Log.swift              # Unified logging (os.Logger)
 │   ├── Finder.swift           # Finder ScriptingBridge
 │   └── FinderManager.swift    # Finder path retrieval
 ├── Resources/

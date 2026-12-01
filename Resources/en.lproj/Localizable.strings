@@ -15,3 +15,7 @@
 
 /* Tip */
 "tip.open_settings" = "Tip: Double-click the app icon in the Applications folder to open this settings window";
+
+/* Alerts */
+"alert.open_failed.title" = "Could not open terminal";
+"alert.open_failed.detail" = "Path: %1$@\n\n%2$@\n\nTo see detailed logs, run in Terminal:\nlog stream --predicate 'subsystem == \"com.solarhell.go2shell\"' --level info";

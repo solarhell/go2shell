@@ -1,9 +1,6 @@
-// 移植自 OpenInTerminal - OpenInTerminalCore/App.swift (Terminal 部分)
-
 import Cocoa
-import ScriptingBridge
 
-class TerminalManager {
+enum TerminalManager {
     enum Terminal: String, CaseIterable {
         case terminal = "Terminal"
         case iterm = "iTerm"
@@ -25,129 +22,95 @@ class TerminalManager {
             }
         }
 
-        var appPath: String {
+        var bundleIdentifier: String {
             switch self {
-            case .terminal: return "/System/Applications/Utilities/Terminal.app"
-            case .iterm: return "/Applications/iTerm.app"
-            case .warp: return "/Applications/Warp.app"
-            case .ghostty: return "/Applications/Ghostty.app"
-            case .wezterm: return "/Applications/WezTerm.app"
-            case .kitty: return "/Applications/kitty.app"
-            case .alacritty: return "/Applications/Alacritty.app"
+            case .terminal: return "com.apple.Terminal"
+            case .iterm: return "com.googlecode.iterm2"
+            case .warp: return "dev.warp.Warp-Stable"
+            case .ghostty: return "com.mitchellh.ghostty"
+            case .wezterm: return "com.github.wez.wezterm"
+            case .kitty: return "net.kovidgoyal.kitty"
+            case .alacritty: return "org.alacritty"
             }
         }
 
+        /// 按 bundle ID 通过 LaunchServices 查找，安装在 /Applications 以外（如 ~/Applications）也能找到
+        var appURL: URL? {
+            NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier)
+        }
+
         var isInstalled: Bool {
-            FileManager.default.fileExists(atPath: appPath)
+            appURL != nil
         }
     }
 
-    static func openTerminal(atPath path: String) {
-        let terminalName = UserDefaults.standard.string(forKey: "PreferredTerminal") ?? "Terminal"
-        var terminal = Terminal(rawValue: terminalName) ?? .terminal
-        if !terminal.isInstalled {
-            terminal = .terminal
-        }
+    enum OpenError: LocalizedError {
+        case noTerminalApp
+        case timedOut
+        case launchFailed(Terminal, String)
 
-        switch terminal {
-        case .terminal:
-            openAppleTerminal(atPath: path)
-        case .iterm:
-            openITerm(atPath: path)
-        case .warp:
-            openWarp(atPath: path)
-        case .ghostty:
-            openGhostty(atPath: path)
-        case .wezterm:
-            openWezTerm(atPath: path)
-        case .kitty:
-            openKitty(atPath: path)
-        case .alacritty:
-            openAlacritty(atPath: path)
+        var errorDescription: String? {
+            switch self {
+            case .noTerminalApp:
+                return "Terminal.app not found"
+            case .timedOut:
+                return "Timed out waiting for the terminal to launch"
+            case let .launchFailed(terminal, reason):
+                return "\(terminal.displayName): \(reason)"
+            }
         }
     }
 
-    /// Terminal.app — 移植自 OpenInTerminal 的 ScriptingBridge 方式
-    private static func openAppleTerminal(atPath path: String) {
-        let url = URL(fileURLWithPath: path)
-        guard let terminal = SBApplication(bundleIdentifier: "com.apple.Terminal") as TerminalApplication?,
-              let open = terminal.open else {
-            return
+    /// 首选终端；未设置或未安装时回落到 Terminal.app
+    static func resolvedTerminal() -> Terminal {
+        let name = UserDefaults.standard.string(forKey: "PreferredTerminal") ?? Terminal.terminal.rawValue
+        guard let preferred = Terminal(rawValue: name) else {
+            Log.terminal.error("Unknown PreferredTerminal \(name, privacy: .public), falling back to Terminal.app")
+            return .terminal
         }
-        open([url])
-        terminal.activate()
-    }
-
-    /// iTerm2 — 移植自 OpenInTerminal 的 shell 命令方式
-    private static func openITerm(atPath path: String) {
-        let escapedPath = path.specialCharEscaped(2)
-        let source = """
-        do shell script "open -a iTerm \(escapedPath)"
-        """
-        var error: NSDictionary?
-        NSAppleScript(source: source)?.executeAndReturnError(&error)
-    }
-
-    /// Warp
-    private static func openWarp(atPath path: String) {
-        let escapedPath = path.specialCharEscaped(2)
-        let source = """
-        do shell script "open -a Warp \(escapedPath)"
-        """
-        var error: NSDictionary?
-        NSAppleScript(source: source)?.executeAndReturnError(&error)
-    }
-
-    /// Ghostty
-    private static func openGhostty(atPath path: String) {
-        let escapedPath = path.specialCharEscaped(2)
-        let source = """
-        do shell script "open -a Ghostty \(escapedPath)"
-        """
-        var error: NSDictionary?
-        NSAppleScript(source: source)?.executeAndReturnError(&error)
-    }
-
-    /// WezTerm
-    private static func openWezTerm(atPath path: String) {
-        let escapedPath = path.specialCharEscaped(2)
-        let source = """
-        do shell script "open -a WezTerm \(escapedPath)"
-        """
-        var error: NSDictionary?
-        NSAppleScript(source: source)?.executeAndReturnError(&error)
-    }
-
-    /// Kitty
-    private static func openKitty(atPath path: String) {
-        let escapedPath = path.specialCharEscaped(2)
-        let source = """
-        do shell script "open -a kitty \(escapedPath)"
-        """
-        var error: NSDictionary?
-        NSAppleScript(source: source)?.executeAndReturnError(&error)
-    }
-
-    /// Alacritty
-    private static func openAlacritty(atPath path: String) {
-        let escapedPath = path.specialCharEscaped(2)
-        let source = """
-        do shell script "open -a Alacritty \(escapedPath)"
-        """
-        var error: NSDictionary?
-        NSAppleScript(source: source)?.executeAndReturnError(&error)
-    }
-}
-
-// 移植自 OpenInTerminal - String+Extension.swift
-extension String {
-    func specialCharEscaped(_ escapeCount: Int = 1) -> String {
-        var result = self
-        let specialChars = [" ", "(", ")", "&", "|", ";", "\"", "'", "<", ">", "`", "!", "{", "}", "[", "]", "$", "#", "^", "~", "?", "*", "\\"]
-        let escape = String(repeating: "\\", count: escapeCount)
-        for char in specialChars {
-            result = result.replacingOccurrences(of: char, with: escape + char)
+        guard preferred.isInstalled else {
+            Log.terminal.notice("\(preferred.displayName, privacy: .public) (\(preferred.bundleIdentifier, privacy: .public)) not installed, falling back to Terminal.app")
+            return .terminal
         }
-        return result
+        return preferred
+    }
+
+    /// 用首选终端打开目录。
+    ///
+    /// 直接把目录 URL 交给 NSWorkspace，等价于 `open -a <App> <dir>`，
+    /// 但不经过 shell，路径中的空格、括号、引号等无需任何转义。
+    /// 同步等待启动结果，以便调用方在进程退出前处理错误。
+    static func openTerminal(atPath path: String) throws {
+        let terminal = resolvedTerminal()
+        guard let appURL = terminal.appURL else {
+            throw OpenError.noTerminalApp
+        }
+        let directoryURL = URL(fileURLWithPath: path, isDirectory: true)
+        Log.terminal.notice("Opening \(path, privacy: .public) with \(terminal.displayName, privacy: .public) at \(appURL.path, privacy: .public)")
+
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+
+        let result = LaunchResult()
+        let done = DispatchSemaphore(value: 0)
+        NSWorkspace.shared.open([directoryURL], withApplicationAt: appURL, configuration: configuration) { _, error in
+            result.error = error
+            done.signal()
+        }
+
+        guard done.wait(timeout: .now() + 15) == .success else {
+            Log.terminal.error("Timed out launching \(terminal.displayName, privacy: .public)")
+            throw OpenError.timedOut
+        }
+        if let error = result.error {
+            Log.terminal.error("Failed to launch \(terminal.displayName, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            throw OpenError.launchFailed(terminal, error.localizedDescription)
+        }
+        Log.terminal.notice("Launched \(terminal.displayName, privacy: .public)")
+    }
+
+    /// NSWorkspace 回调在后台队列执行，用信号量保证读写有序
+    private final class LaunchResult: @unchecked Sendable {
+        var error: Error?
     }
 }
