@@ -33,6 +33,7 @@ class SettingsAppDelegate: NSObject, NSApplicationDelegate {
 
 struct MainView: View {
     @AppStorage("PreferredTerminal") private var preferredTerminal = "Terminal"
+    @AppStorage("ShowTerminalMenu") private var showTerminalMenu = false
 
     var body: some View {
         ScrollView {
@@ -106,6 +107,15 @@ struct MainView: View {
                 Text(L10n.fallbackNote)
                     .font(.caption)
                     .foregroundColor(.secondary)
+
+                Divider()
+
+                Toggle(L10n.showMenuToggle, isOn: $showTerminalMenu)
+                    .toggleStyle(.switch)
+                Text(L10n.showMenuNote)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding()
             .background(Color(NSColor.controlBackgroundColor))
