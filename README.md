@@ -89,12 +89,13 @@ make install
 - Click the go2shell icon in any Finder window's toolbar
 - A terminal opens at the current directory automatically
 - Hold **⇧ Shift** while clicking to pick a terminal from a menu just this once (default terminal first; press Return, a number key, or click). Turn on **Show terminal menu on click** in settings to always show it
-- Hold **⌥ Option** while clicking to open the settings window
+- The menu also has **Settings…** to open the settings window
+- Don't hold ⌥ Option while clicking: Finder treats it as "open and close this window"
 
 ### Change Settings
 
-**Option 1: Hold Option key**
-- Hold **Option (⌥)** and click go2shell in the Finder toolbar
+**Option 1: Settings window**
+- Shift-click go2shell in the Finder toolbar and choose **Settings…**
 - Or double-click the app in the Applications folder
 - Select your preferred terminal, and optionally turn on **Show terminal menu on click**
 

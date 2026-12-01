@@ -2,8 +2,7 @@ import Cocoa
 
 /// Finder 工具栏点击的处理逻辑。
 ///
-/// 两个入口共用：进程刚启动时（main.swift），以及设置窗口开着、进程仍在运行时
-/// 再次点击工具栏图标——这时 macOS 不会启动新进程，只给运行中的实例发 reopen 事件。
+/// Finder 工具栏每次点击都会启动一个新进程（即使已有设置窗口开着），由 main.swift 调用。
 @MainActor
 enum ToolbarClick {
     enum Outcome {
@@ -14,9 +13,6 @@ enum ToolbarClick {
     }
 
     static func handle(modifiers: NSEvent.ModifierFlags) -> Outcome {
-        // ⌥ + 点击：打开设置
-        if modifiers.contains(.option) { return .showSettings }
-
         var path = FinderManager.shared.getPathToFrontFinderWindowOrSelectedFile() ?? ""
         if path.isEmpty {
             path = FinderManager.shared.getDesktopPath() ?? ""
@@ -46,7 +42,18 @@ enum ToolbarClick {
         return .handled
     }
 
-    static var finderIsFrontmost: Bool {
-        NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder"
+    /// 是否由 Finder 工具栏点击启动。
+    ///
+    /// 通常此刻 Finder 在前台；但若 go2shell 的设置窗口在前台时点击工具栏，
+    /// 前台仍是 go2shell 自己。从 Dock、Spotlight 等打开时会复用已运行的实例，
+    /// 不会启动新进程走到这里，所以「前台是自己」也可视为工具栏点击。
+    static var launchedFromToolbar: Bool {
+        let front = NSWorkspace.shared.frontmostApplication
+        if front?.bundleIdentifier == "com.apple.finder" { return true }
+        if let own = Bundle.main.bundleIdentifier, front?.bundleIdentifier == own,
+           front?.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+            return true
+        }
+        return false
     }
 }

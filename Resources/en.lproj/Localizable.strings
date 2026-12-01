@@ -11,7 +11,7 @@
 "instructions.step2.title" = "Click to Open Terminal";
 "instructions.step2.detail" = "Click the go2shell icon in any Finder window's toolbar to open a terminal in the current directory";
 "instructions.settings.title" = "Change Settings";
-"instructions.settings.detail" = "Hold ⌥ Option and click go2shell in the Finder toolbar, or double-click the app in the Applications folder";
+"instructions.settings.detail" = "Shift-click go2shell in the Finder toolbar and choose Settings…, or double-click the app in the Applications folder";
 
 /* Tip */
 "tip.open_settings" = "Tip: Double-click the app icon in the Applications folder to open this settings window";
@@ -25,4 +25,4 @@
 /* Terminal menu */
 "menu.settings" = "Settings…";
 "settings.show_menu" = "Show terminal menu on click";
-"settings.show_menu_note" = "Hold ⇧ Shift while clicking to show the menu once; hold ⌥ Option to open this window.";
+"settings.show_menu_note" = "Hold ⇧ Shift while clicking to show the menu once. The menu also has Settings… to open this window.";

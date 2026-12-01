@@ -84,13 +84,14 @@ make install
 - 在任意 Finder 窗口点击工具栏上的 go2shell 图标
 - 应用会自动在当前目录打开你选择的终端
 - 按住 **⇧ Shift** 点击：临时弹出终端选择菜单（默认终端排第一，回车、数字键或鼠标选择）；在设置中打开「点击图标时显示终端选择菜单」则每次点击都弹出
-- 按住 **⌥ Option** 点击：打开设置界面
+- 菜单中的「设置…」可打开设置界面
+- 不要按住 ⌥ Option 点击：Finder 会把它当成「打开后关闭当前窗口」
 - 无需任何额外操作！
 
 ### 修改设置
 
-**方式 1：按住 Option 键**
-- 按住 Option (⌥) 键点击 Finder 工具栏上的 go2shell
+**方式 1：设置界面**
+- 按住 ⇧ Shift 点击 Finder 工具栏上的 go2shell，选择「设置…」
 - 或在 Applications 文件夹中双击应用图标
 - 在设置界面中选择你喜欢的终端，也可以打开「点击图标时显示终端选择菜单」
 
@@ -207,9 +208,9 @@ make build
 
 首次安装后点击应用，会自动显示设置界面
 
-### 方式二：通过 Option 键
+### 方式二：通过终端选择菜单
 
-按住 Option (⌥) 键点击 Finder 工具栏上的应用图标即可打开设置界面，在那里你可以：
+按住 ⇧ Shift 点击 Finder 工具栏上的应用图标，在菜单中选择「设置…」即可打开设置界面，在那里你可以：
 - 选择首选终端（Terminal.app、iTerm2、Warp、Ghostty、WezTerm、Kitty、Alacritty）
 - 打开「点击图标时显示终端选择菜单」
 - 查看使用说明
@@ -282,7 +283,7 @@ make help
 - 回车直接用默认终端打开，数字键 1–9 选择对应终端，「设置…」打开设置界面
 - Esc 或点击菜单外取消，焦点回到 Finder
 
-### 设置模式（Option + 点击）
+### 设置模式（菜单中的「设置…」）
 - 打开与双击应用相同的设置界面
 
 ## 📁 项目结构
@@ -348,7 +349,7 @@ killall Finder
 |------|----------|
 | 工具栏没有显示 go2shell 按钮 | 请确保已启用 Finder Sync Extension：<br>1. 打开"系统设置" > "通用" > "登录项与扩展"<br>2. 找到"Finder 扩展" > 启用 "go2shell"<br>3. 重启 Finder：`killall Finder` |
 | 点击按钮无反应 / 打开的不是当前目录 | 先按上面的方法查看日志。常见原因：<br>1. 日志为 `Cannot read Finder selection`：go2shell 读不到 Finder，到"系统设置" > "隐私与安全性" > "自动化"中勾选 go2shell 下的 Finder<br>2. 日志为 `Front Finder window has no folder target`：没有选中任何项目，且当前窗口是"最近使用"、AirDrop、搜索结果等没有对应目录的视图，会回退到桌面；打开一个真实文件夹，或选中某个项目（会打开它所在的目录）<br>3. 日志为 `Selected item is not a Finder item`：当前选中项无法解析为文件，点击空白处取消选中后重试<br>4. 打开的终端不对：没找到首选终端（按 bundle ID 查找，装在 `~/Applications` 等位置也能识别），已回退到 Terminal.app |
-| 如何打开设置界面 | 三种方式：<br>1. 双击 `/Applications/go2shell.app`（显示主界面）<br>2. 按住 Option 键点击工具栏上的 go2shell<br>3. 运行命令：`open /Applications/go2shell.app --args --show-ui` |
+| 如何打开设置界面 | 三种方式：<br>1. 双击 `/Applications/go2shell.app`（显示主界面）<br>2. 按住 Shift 点击工具栏上的 go2shell，选择「设置…」<br>3. 运行命令：`open /Applications/go2shell.app --args --show-ui` |
 | Extension 不工作 | 1. 检查 Extension 是否已启用（系统设置 > 扩展）<br>2. 重启 Finder：`killall Finder`<br>3. 查看日志：`log show --last 10m --predicate 'subsystem == "com.solarhell.go2shell"' --info` |
 | 如何卸载 | 1. 在系统设置中禁用 Finder Sync Extension<br>2. 删除 `/Applications/go2shell.app`<br>3. （可选）删除偏好设置：`defaults delete com.solarhell.go2shell` |
 
