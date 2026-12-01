@@ -75,13 +75,13 @@ enum TerminalManager {
         return preferred
     }
 
-    /// 用首选终端打开目录。
+    /// 用指定终端（默认为首选终端）打开目录。
     ///
     /// 直接把目录 URL 交给 NSWorkspace，等价于 `open -a <App> <dir>`，
     /// 但不经过 shell，路径中的空格、括号、引号等无需任何转义。
     /// 同步等待启动结果，以便调用方在进程退出前处理错误。
-    static func openTerminal(atPath path: String) throws {
-        let terminal = resolvedTerminal()
+    static func openTerminal(atPath path: String, using chosen: Terminal? = nil) throws {
+        let terminal = chosen.flatMap { $0.isInstalled ? $0 : nil } ?? resolvedTerminal()
         guard let appURL = terminal.appURL else {
             throw OpenError.noTerminalApp
         }

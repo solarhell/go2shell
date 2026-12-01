@@ -88,13 +88,15 @@ make install
 
 - Click the go2shell icon in any Finder window's toolbar
 - A terminal opens at the current directory automatically
+- Hold **⇧ Shift** while clicking to pick a terminal from a menu just this once (default terminal first; press Return, a number key, or click). Turn on **Show terminal menu on click** in settings to always show it
+- Hold **⌥ Option** while clicking to open the settings window
 
 ### Change Settings
 
 **Option 1: Hold Option key**
 - Hold **Option (⌥)** and click go2shell in the Finder toolbar
-- Or hold Option and double-click the app icon in Finder
-- Select your preferred terminal in the settings UI
+- Or double-click the app in the Applications folder
+- Select your preferred terminal, and optionally turn on **Show terminal menu on click**
 
 **Option 2: Command line**
 ```bash
@@ -103,6 +105,9 @@ open /Applications/go2shell.app --args --show-ui
 
 **Option 3: Defaults**
 ```bash
+# Always show the terminal menu on click
+defaults write com.solarhell.go2shell ShowTerminalMenu -bool true
+
 # Set to Terminal.app (default)
 defaults write com.solarhell.go2shell PreferredTerminal Terminal
 
@@ -184,6 +189,7 @@ go2shell/
 │   ├── main.swift             # Entry point
 │   ├── Views.swift            # SwiftUI interface
 │   ├── TerminalManager.swift  # Terminal launch logic
+│   ├── TerminalMenu.swift     # Terminal picker menu (Shift + click)
 │   ├── Log.swift              # Unified logging (os.Logger)
 │   ├── Finder.swift           # Finder ScriptingBridge
 │   └── FinderManager.swift    # Finder path retrieval

@@ -25,14 +25,20 @@ func showOpenFailedAlert(path: String, error: Error) {
 
 // ── 入口 ──
 
+// 修饰键要在启动第一时间读取：用户点击工具栏图标时此刻通常还按着
+let launchModifiers = NSEvent.modifierFlags.intersection(.deviceIndependentFlagsMask)
+
 detectDefaultTerminal()
 
 let showUIFlag = CommandLine.arguments.contains("--show-ui")
+let optionHeld = launchModifiers.contains(.option)
+let wantsMenu = launchModifiers.contains(.shift) || UserDefaults.standard.bool(forKey: "ShowTerminalMenu")
 
 // 工具栏模式条件：Finder 必须是最前台应用
 let finderIsFrontmost = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder"
 
-if showUIFlag || !finderIsFrontmost {
+if showUIFlag || optionHeld || !finderIsFrontmost {
+    // ⌥ + 点击：打开设置
     Go2ShellApp.main()
 } else {
     var path = FinderManager.shared.getPathToFrontFinderWindowOrSelectedFile() ?? ""
@@ -44,10 +50,26 @@ if showUIFlag || !finderIsFrontmost {
     if path.isEmpty || path.hasPrefix("/Applications") {
         Go2ShellApp.main()
     } else {
-        do {
-            try TerminalManager.openTerminal(atPath: path)
-        } catch {
-            showOpenFailedAlert(path: path, error: error)
+        // 先取到 Finder 路径再弹菜单：菜单弹出后 Finder 不再是前台
+        var chosen: TerminalManager.Terminal?
+        var openSettings = false
+        var cancelled = false
+        if wantsMenu {
+            switch TerminalMenu.pick() {
+            case .terminal(let terminal): chosen = terminal
+            case .settings: openSettings = true
+            case nil: cancelled = true
+            }
+        }
+
+        if openSettings {
+            Go2ShellApp.main()
+        } else if !cancelled {
+            do {
+                try TerminalManager.openTerminal(atPath: path, using: chosen)
+            } catch {
+                showOpenFailedAlert(path: path, error: error)
+            }
         }
     }
 }

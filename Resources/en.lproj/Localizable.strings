@@ -11,7 +11,7 @@
 "instructions.step2.title" = "Click to Open Terminal";
 "instructions.step2.detail" = "Click the go2shell icon in any Finder window's toolbar to open a terminal in the current directory";
 "instructions.settings.title" = "Change Settings";
-"instructions.settings.detail" = "Double-click the app icon in the Applications folder to open this settings window";
+"instructions.settings.detail" = "Hold ⌥ Option and click go2shell in the Finder toolbar, or double-click the app in the Applications folder";
 
 /* Tip */
 "tip.open_settings" = "Tip: Double-click the app icon in the Applications folder to open this settings window";
@@ -21,3 +21,8 @@
 "alert.open_failed.detail" = "Path: %1$@\n\n%2$@\n\nTo see detailed logs, run in Terminal:\nlog show --last 10m --predicate 'subsystem == \"com.solarhell.go2shell\"' --info";
 "error.no_terminal_app" = "Terminal.app not found";
 "error.timed_out" = "Timed out waiting for the terminal to launch";
+
+/* Terminal menu */
+"menu.settings" = "Settings…";
+"settings.show_menu" = "Show terminal menu on click";
+"settings.show_menu_note" = "Hold ⇧ Shift while clicking to show the menu once; hold ⌥ Option to open this window.";

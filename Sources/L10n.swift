@@ -19,4 +19,7 @@ enum L10n {
     static let openFailedDetail = NSLocalizedString("alert.open_failed.detail", bundle: bundle, comment: "%1$@ = path, %2$@ = error")
     static let errorNoTerminalApp = NSLocalizedString("error.no_terminal_app", bundle: bundle, comment: "")
     static let errorTimedOut = NSLocalizedString("error.timed_out", bundle: bundle, comment: "")
+    static let menuSettings = NSLocalizedString("menu.settings", bundle: bundle, comment: "")
+    static let showMenuToggle = NSLocalizedString("settings.show_menu", bundle: bundle, comment: "")
+    static let showMenuNote = NSLocalizedString("settings.show_menu_note", bundle: bundle, comment: "")
 }

@@ -11,7 +11,7 @@
 "instructions.step2.title" = "点击图标快速打开终端";
 "instructions.step2.detail" = "在任意 Finder 窗口点击工具栏上的 go2shell 图标，即可在当前目录打开终端";
 "instructions.settings.title" = "修改设置";
-"instructions.settings.detail" = "在 Applications 文件夹中双击应用图标即可打开此设置界面";
+"instructions.settings.detail" = "按住 ⌥ Option 点击 Finder 工具栏上的 go2shell，或在 Applications 文件夹中双击应用图标";
 
 /* Tip */
 "tip.open_settings" = "提示：在 Applications 文件夹中双击应用图标即可打开此设置界面";
@@ -21,3 +21,8 @@
 "alert.open_failed.detail" = "路径：%1$@\n\n%2$@\n\n查看详细日志，可在终端运行：\nlog show --last 10m --predicate 'subsystem == \"com.solarhell.go2shell\"' --info";
 "error.no_terminal_app" = "找不到 Terminal.app";
 "error.timed_out" = "等待终端启动超时";
+
+/* Terminal menu */
+"menu.settings" = "设置…";
+"settings.show_menu" = "点击图标时显示终端选择菜单";
+"settings.show_menu_note" = "按住 ⇧ Shift 点击可临时弹出菜单；按住 ⌥ Option 点击打开此界面。";

@@ -148,7 +148,7 @@ run-ui: run
 # 运行应用（设置模式）
 run-settings: build
 	@echo "⚙️  运行 go2shell (设置模式)..."
-	@$(APP_BUNDLE)/Contents/MacOS/go2shell --settings
+	@$(APP_BUNDLE)/Contents/MacOS/go2shell --show-ui
 
 # 生成图标
 icon:
