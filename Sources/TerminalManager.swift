@@ -52,9 +52,9 @@ enum TerminalManager {
         var errorDescription: String? {
             switch self {
             case .noTerminalApp:
-                return "Terminal.app not found"
+                return L10n.errorNoTerminalApp
             case .timedOut:
-                return "Timed out waiting for the terminal to launch"
+                return L10n.errorTimedOut
             case let .launchFailed(terminal, reason):
                 return "\(terminal.displayName): \(reason)"
             }

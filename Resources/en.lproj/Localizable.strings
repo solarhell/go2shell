@@ -18,4 +18,6 @@
 
 /* Alerts */
 "alert.open_failed.title" = "Could not open terminal";
-"alert.open_failed.detail" = "Path: %1$@\n\n%2$@\n\nTo see detailed logs, run in Terminal:\nlog stream --predicate 'subsystem == \"com.solarhell.go2shell\"' --level info";
+"alert.open_failed.detail" = "Path: %1$@\n\n%2$@\n\nTo see detailed logs, run in Terminal:\nlog show --last 10m --predicate 'subsystem == \"com.solarhell.go2shell\"' --info";
+"error.no_terminal_app" = "Terminal.app not found";
+"error.timed_out" = "Timed out waiting for the terminal to launch";

@@ -149,7 +149,7 @@ swift build -c release
 
 1. Uses Apple Events (AppleScript) to get the frontmost Finder window's path
 2. Falls back to the Desktop path if no Finder window is open
-3. Opens the folder with the preferred terminal via `NSWorkspace` (same as `open -a <Terminal> <folder>`, no shell involved, so any path works)
+3. Opens the folder with the preferred terminal via `NSWorkspace` (same as `open -a <Terminal> <folder>`, no shell involved, so spaces, quotes and other special characters need no escaping). Folders under `/Applications` open the settings window instead, since that is how double-clicking the app is detected
 4. Exits automatically after launching the terminal; if launching fails, an alert shows the reason
 
 ## Troubleshooting
@@ -168,8 +168,10 @@ log show --last 10m --predicate 'subsystem == "com.solarhell.go2shell"' --info
 
 Common causes:
 
-- **Desktop opens instead of the current folder** — go2shell can't read Finder. Allow it under **System Settings > Privacy & Security > Automation > go2shell > Finder**.
-- **Front window is Recents / AirDrop / search results** — these views have no folder; go2shell falls back to the Desktop.
+- **Desktop opens instead of the current folder** — check the log:
+  - `Cannot read Finder selection` — go2shell can't talk to Finder. Allow it under **System Settings > Privacy & Security > Automation > go2shell > Finder**.
+  - `Front Finder window has no folder target` — nothing is selected and the front window is Recents, AirDrop, search results or a similar view without a folder. Open a real folder, or select an item (go2shell then opens the item's folder).
+  - `Selected item is not a Finder item` — the current selection can't be resolved to a file. Deselect it (click empty space) and try again.
 - **Wrong terminal opens** — the preferred terminal wasn't found (detected by bundle ID, so it may live anywhere, e.g. `~/Applications`); go2shell falls back to Terminal.app.
 
 ## Project Structure
