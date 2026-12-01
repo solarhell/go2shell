@@ -265,8 +265,8 @@ make help
 ### 从 Finder 工具栏点击
 1. 使用 Apple Events (AppleScript) 获取当前激活的 Finder 窗口路径
 2. 如果没有打开的 Finder 窗口，则使用桌面路径
-3. 根据用户偏好，调用相应终端的 AppleScript API
-4. 在指定路径打开新的终端会话，然后自动退出应用
+3. 通过 `NSWorkspace` 用首选终端打开该目录（等价于 `open -a <终端> <目录>`，不经过 shell，空格、引号等特殊字符都无需转义）。`/Applications` 下的目录会打开设置界面而不是终端，因为双击应用图标就是靠这个判断的
+4. 启动终端后自动退出；启动失败时弹窗说明原因
 
 ### 主窗口模式（双击应用）
 - 显示现代化的 SwiftUI 界面
@@ -290,7 +290,7 @@ go2shell/
 │   ├── main.swift                    # 入口文件
 │   ├── Views.swift                   # SwiftUI 界面
 │   ├── TerminalManager.swift         # 终端管理逻辑
-│   ├── Terminal.swift                # Terminal.app ScriptingBridge 定义
+│   ├── Log.swift                     # 统一日志（os.Logger）
 │   ├── Finder.swift                  # Finder ScriptingBridge 定义
 │   └── FinderManager.swift           # Finder 路径获取逻辑
 │
@@ -321,8 +321,11 @@ go2shell/
 ### 查看日志
 
 ```bash
-# 查看应用日志
-log stream --predicate 'subsystem contains "com.go2shell"'
+# 实时查看日志（运行后再点击工具栏图标）
+log stream --predicate 'subsystem == "com.solarhell.go2shell"' --level info
+
+# 查看最近 10 分钟的日志
+log show --last 10m --predicate 'subsystem == "com.solarhell.go2shell"' --info
 ```
 
 ### 重置 Finder
@@ -337,9 +340,9 @@ killall Finder
 | 问题 | 解决方案 |
 |------|----------|
 | 工具栏没有显示 go2shell 按钮 | 请确保已启用 Finder Sync Extension：<br>1. 打开"系统设置" > "通用" > "登录项与扩展"<br>2. 找到"Finder 扩展" > 启用 "go2shell"<br>3. 重启 Finder：`killall Finder` |
-| 点击按钮无反应 | 请确保授予应用"自动化"权限：<br>1. 打开"系统设置" > "隐私与安全性" > "自动化"<br>2. 找到 go2shell 并确保已勾选 Finder 和 Terminal |
+| 点击按钮无反应 / 打开的不是当前目录 | 先按上面的方法查看日志。常见原因：<br>1. 日志为 `Cannot read Finder selection`：go2shell 读不到 Finder，到"系统设置" > "隐私与安全性" > "自动化"中勾选 go2shell 下的 Finder<br>2. 日志为 `Front Finder window has no folder target`：没有选中任何项目，且当前窗口是"最近使用"、AirDrop、搜索结果等没有对应目录的视图，会回退到桌面；打开一个真实文件夹，或选中某个项目（会打开它所在的目录）<br>3. 日志为 `Selected item is not a Finder item`：当前选中项无法解析为文件，点击空白处取消选中后重试<br>4. 打开的终端不对：没找到首选终端（按 bundle ID 查找，装在 `~/Applications` 等位置也能识别），已回退到 Terminal.app |
 | 如何打开设置界面 | 三种方式：<br>1. 双击 `/Applications/go2shell.app`（显示主界面）<br>2. 按住 Option 键点击应用（显示高级设置）<br>3. 运行命令：`/Applications/go2shell.app/Contents/MacOS/go2shell --settings` |
-| Extension 不工作 | 1. 检查 Extension 是否已启用（系统设置 > 扩展）<br>2. 重启 Finder：`killall Finder`<br>3. 查看日志：`log stream --predicate 'subsystem contains "com.go2shell"'` |
+| Extension 不工作 | 1. 检查 Extension 是否已启用（系统设置 > 扩展）<br>2. 重启 Finder：`killall Finder`<br>3. 查看日志：`log show --last 10m --predicate 'subsystem == "com.solarhell.go2shell"' --info` |
 | 如何卸载 | 1. 在系统设置中禁用 Finder Sync Extension<br>2. 删除 `/Applications/go2shell.app`<br>3. （可选）删除偏好设置：`defaults delete com.solarhell.go2shell` |
 
 ## 💻 技术栈

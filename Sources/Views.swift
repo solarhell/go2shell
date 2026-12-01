@@ -72,7 +72,7 @@ struct MainView: View {
                 Picker("", selection: $preferredTerminal) {
                     ForEach(installed, id: \.rawValue) { terminal in
                         HStack {
-                            if let icon = getAppIcon(for: terminal.appPath) {
+                            if let icon = getAppIcon(for: terminal) {
                                 Image(nsImage: icon)
                                     .resizable()
                                     .frame(width: 20, height: 20)
@@ -184,9 +184,9 @@ struct MainView: View {
         .padding(.vertical, 8)
     }
 
-    private func getAppIcon(for appPath: String) -> NSImage? {
-        guard FileManager.default.fileExists(atPath: appPath) else { return nil }
-        let icon = NSWorkspace.shared.icon(forFile: appPath)
+    private func getAppIcon(for terminal: TerminalManager.Terminal) -> NSImage? {
+        guard let appURL = terminal.appURL else { return nil }
+        let icon = NSWorkspace.shared.icon(forFile: appURL.path)
         icon.size = NSSize(width: 20, height: 20)
         return icon
     }
