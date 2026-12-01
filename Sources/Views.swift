@@ -27,6 +27,16 @@ class SettingsAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return true
     }
+
+    /// 设置窗口开着时再点 Finder 工具栏图标，macOS 只会给本进程发 reopen，
+    /// 不会启动新进程。这里按工具栏点击处理，设置改动无需关窗即可生效。
+    /// 返回 true 时由 AppKit 按默认行为把设置窗口带到前台。
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard ToolbarClick.finderIsFrontmost else { return true }
+        let modifiers = NSEvent.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        Log.finder.notice("Reopen from Finder while running, handling as toolbar click")
+        return ToolbarClick.handle(modifiers: modifiers) == .showSettings
+    }
 }
 
 // MARK: - Views
