@@ -14,7 +14,8 @@ enum TerminalMenu {
     /// 弹出菜单并阻塞到用户选择或取消。取消时返回 nil。
     static func pick() -> Choice? {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        // 设置窗口开着时（.regular）不改，避免 Dock 图标消失
+        if app.activationPolicy() != .regular { app.setActivationPolicy(.accessory) }
         app.activate(ignoringOtherApps: true)
 
         let target = Target()

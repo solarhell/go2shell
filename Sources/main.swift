@@ -13,7 +13,8 @@ func detectDefaultTerminal() {
 @MainActor
 func showOpenFailedAlert(path: String, error: Error) {
     let app = NSApplication.shared
-    app.setActivationPolicy(.accessory)
+    // 设置窗口开着时（.regular）不改，避免 Dock 图标消失
+    if app.activationPolicy() != .regular { app.setActivationPolicy(.accessory) }
     app.activate(ignoringOtherApps: true)
 
     let alert = NSAlert()
@@ -31,45 +32,15 @@ let launchModifiers = NSEvent.modifierFlags.intersection(.deviceIndependentFlags
 detectDefaultTerminal()
 
 let showUIFlag = CommandLine.arguments.contains("--show-ui")
-let optionHeld = launchModifiers.contains(.option)
-let wantsMenu = launchModifiers.contains(.shift) || UserDefaults.standard.bool(forKey: "ShowTerminalMenu")
 
-// 工具栏模式条件：Finder 必须是最前台应用
-let finderIsFrontmost = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder"
-
-if showUIFlag || optionHeld || !finderIsFrontmost {
-    // ⌥ + 点击：打开设置
+@MainActor
+func showSettings() {
+    if ToolbarClick.activateExistingSettingsWindow() { return }
     Go2ShellApp.main()
-} else {
-    var path = FinderManager.shared.getPathToFrontFinderWindowOrSelectedFile() ?? ""
-    if path.isEmpty {
-        path = FinderManager.shared.getDesktopPath() ?? ""
-        Log.finder.notice("Falling back to Desktop: \(path, privacy: .public)")
-    }
+}
 
-    if path.isEmpty || path.hasPrefix("/Applications") {
-        Go2ShellApp.main()
-    } else {
-        // 先取到 Finder 路径再弹菜单：菜单弹出后 Finder 不再是前台
-        var chosen: TerminalManager.Terminal?
-        var openSettings = false
-        var cancelled = false
-        if wantsMenu {
-            switch TerminalMenu.pick() {
-            case .terminal(let terminal): chosen = terminal
-            case .settings: openSettings = true
-            case nil: cancelled = true
-            }
-        }
-
-        if openSettings {
-            Go2ShellApp.main()
-        } else if !cancelled {
-            do {
-                try TerminalManager.openTerminal(atPath: path, using: chosen)
-            } catch {
-                showOpenFailedAlert(path: path, error: error)
-            }
-        }
-    }
+if showUIFlag || !ToolbarClick.launchedFromToolbar {
+    showSettings()
+} else if ToolbarClick.handle(modifiers: launchModifiers) == .showSettings {
+    showSettings()
 }
