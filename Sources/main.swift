@@ -33,9 +33,14 @@ detectDefaultTerminal()
 
 let showUIFlag = CommandLine.arguments.contains("--show-ui")
 
-// 工具栏模式条件：Finder 必须是最前台应用
+@MainActor
+func showSettings() {
+    if ToolbarClick.activateExistingSettingsWindow() { return }
+    Go2ShellApp.main()
+}
+
 if showUIFlag || !ToolbarClick.launchedFromToolbar {
-    Go2ShellApp.main()
+    showSettings()
 } else if ToolbarClick.handle(modifiers: launchModifiers) == .showSettings {
-    Go2ShellApp.main()
+    showSettings()
 }

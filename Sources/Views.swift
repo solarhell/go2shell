@@ -21,11 +21,26 @@ struct Go2ShellApp: App {
 class SettingsAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
+        // 从终端菜单「设置…」进入时进程原本是 .accessory，旧的 activate(ignoringOtherApps:)
+        // 会被系统忽略，设置窗口留在 Finder 后面；切到 .regular 后在下一轮再激活
+        DispatchQueue.main.async {
+            NSApp.activate()
+            NSApp.windows.first { $0.canBecomeMain }?.makeKeyAndOrderFront(nil)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return true
+    }
+
+    /// 设置窗口在前台时点击 Finder 工具栏图标，macOS 不会启动新进程，
+    /// 只给本进程发 reopen。鼠标在 Finder 工具栏上时按工具栏点击处理，
+    /// 设置改动因此立即生效；其余情况（如点 Dock 图标）保持默认行为。
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard ToolbarClick.mouseIsOverFinderToolbar() else { return true }
+        let modifiers = NSEvent.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        Log.finder.notice("Reopen from Finder toolbar while settings is open")
+        return MainActor.assumeIsolated { ToolbarClick.handle(modifiers: modifiers) } == .showSettings
     }
 }
 

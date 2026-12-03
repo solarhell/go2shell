@@ -44,16 +44,52 @@ enum ToolbarClick {
 
     /// 是否由 Finder 工具栏点击启动。
     ///
-    /// 通常此刻 Finder 在前台；但若 go2shell 的设置窗口在前台时点击工具栏，
-    /// 前台仍是 go2shell 自己。从 Dock、Spotlight 等打开时会复用已运行的实例，
-    /// 不会启动新进程走到这里，所以「前台是自己」也可视为工具栏点击。
+    /// 不能只看前台应用：点击后台 Finder 窗口的工具栏时，前台仍是原来的应用
+    /// （例如 iTerm2 或 go2shell 自己的设置窗口）。改为看启动瞬间鼠标是否落在
+    /// 某个 Finder 窗口的工具栏区域——用户刚点完，鼠标还在图标上。
+    /// 读取窗口位置和所属进程不需要屏幕录制权限。
     static var launchedFromToolbar: Bool {
-        let front = NSWorkspace.shared.frontmostApplication
-        if front?.bundleIdentifier == "com.apple.finder" { return true }
-        if let own = Bundle.main.bundleIdentifier, front?.bundleIdentifier == own,
-           front?.processIdentifier != ProcessInfo.processInfo.processIdentifier {
-            return true
+        if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder" { return true }
+        return mouseIsOverFinderToolbar()
+    }
+
+    /// Finder 工具栏（含标题栏）高度的上限；macOS 26/27 约 52pt，留出余量
+    private static let toolbarHeight: CGFloat = 90
+
+    static func mouseIsOverFinderToolbar() -> Bool {
+        guard let finderPID = NSRunningApplication
+                .runningApplications(withBundleIdentifier: "com.apple.finder").first?.processIdentifier,
+              let primary = NSScreen.screens.first else { return false }
+
+        // CGWindowList 坐标原点在主屏左上角，NSEvent.mouseLocation 在左下角
+        let mouse = NSEvent.mouseLocation
+        let point = CGPoint(x: mouse.x, y: primary.frame.maxY - mouse.y)
+
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+            as? [[String: Any]] ?? []
+        // 列表按从前到后排列：取鼠标下最上层的普通窗口
+        for info in windows {
+            guard (info[kCGWindowLayer as String] as? Int) == 0,
+                  let boundsDict = info[kCGWindowBounds as String] as? NSDictionary,
+                  let bounds = CGRect(dictionaryRepresentation: boundsDict),
+                  bounds.contains(point) else { continue }
+            let ownerPID = info[kCGWindowOwnerPID as String] as? pid_t
+            let inToolbar = point.y - bounds.minY <= toolbarHeight
+            Log.finder.notice("Window under mouse: owner=\(ownerPID ?? 0) finder=\(ownerPID == finderPID) yInWindow=\(Int(point.y - bounds.minY))")
+            return ownerPID == finderPID && inToolbar
         }
         return false
+    }
+
+    /// 已有 go2shell 实例在显示设置窗口时，把它带到前台并返回 true。
+    /// 保证同一时间只有一个设置窗口，避免多个窗口各自缓存的开关状态互相不一致。
+    static func activateExistingSettingsWindow() -> Bool {
+        guard let own = Bundle.main.bundleIdentifier else { return false }
+        let me = ProcessInfo.processInfo.processIdentifier
+        guard let other = NSRunningApplication.runningApplications(withBundleIdentifier: own)
+                .first(where: { $0.processIdentifier != me && $0.activationPolicy == .regular }) else { return false }
+        Log.finder.notice("Settings already open in pid \(other.processIdentifier), activating it")
+        other.activate()
+        return true
     }
 }
