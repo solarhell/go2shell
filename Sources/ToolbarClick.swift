@@ -89,7 +89,7 @@ enum ToolbarClick {
         guard let other = NSRunningApplication.runningApplications(withBundleIdentifier: own)
                 .first(where: { $0.processIdentifier != me && $0.activationPolicy == .regular }) else { return false }
         Log.finder.notice("Settings already open in pid \(other.processIdentifier), activating it")
-        other.activate()
-        return true
+        // 激活失败（例如对方刚好退出）时返回 false，由调用方自己打开设置窗口
+        return other.activate()
     }
 }
